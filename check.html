@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Install check</title>
+<body style="font-family:sans-serif;background:#14161a;color:#eee;padding:16px"><h2>Install check</h2><p>Open this page on your published site (example: yoursite.com/check.html).</p><ul id="o" style="padding-left:18px"></ul><script>
+const o=document.getElementById("o"),add=(t,ok,h)=>{const l=document.createElement("li");l.textContent=(ok?"OK: ":"PROBLEM: ")+t+(ok?"":" - "+h);l.style.color=ok?"#6f6":"#f77";l.style.margin="8px 0";o.appendChild(l)};
+(async()=>{add("HTTPS link",location.protocol==="https:"||location.hostname==="localhost","Chrome install needs https. Turn on SSL/HTTPS in your hosting.");
+let m;try{const r=await fetch("manifest.json",{credentials:"omit"});m=await r.json();add("manifest.json loads",true)}catch(e){add("manifest.json loads",false,"upload manifest.json next to index.html. If it is uploaded, your host is showing a security page instead of the file (InfinityFree does this). Use GitHub Pages or Netlify instead.")}
+if(m){add("name and start_url",!!(m.name&&m.start_url),"missing in manifest.json");for(const i of m.icons||[]){try{const r=await fetch(i.src,{credentials:"omit"});add("icon "+i.sizes+" loads",r.ok,"upload "+i.src)}catch(e){add("icon "+i.sizes+" loads",false,"upload "+i.src)}}}
+try{await navigator.serviceWorker.register("sw.js");add("service worker registers",true)}catch(e){add("service worker registers",false,"upload sw.js in the same folder, HTTPS only")}})();
+</script>
