@@ -198,6 +198,7 @@ html,body{-webkit-tap-highlight-color:transparent}
 @keyframes tilt{0%,100%{transform:rotateY(-10deg) rotateX(4deg) translateY(0)}50%{transform:rotateY(10deg) rotateX(-3deg) translateY(-8px)}}
 .rb .xb{right:8px;top:6px;width:40px;height:40px}
 .btn.ad{background:none;border:2px dashed rgba(255,255,255,.35);color:#cfd6e6;font-size:14px;padding:4px 0;box-shadow:none;width:min(42vw,170px);opacity:.85;letter-spacing:1px}
+.adbox{display:none;text-align:center;margin:12px auto 0;width:100%}#adHome{margin-top:auto;margin-bottom:8px}.adl{font-size:10px;letter-spacing:1.5px;color:#9aa3b3;margin-bottom:3px;text-transform:uppercase}
 </style>
 </head>
 <body data-nav="0">
@@ -232,6 +233,7 @@ html,body{-webkit-tap-highlight-color:transparent}
   <button class="btn gr" data-a="cls">Classic</button>
   <button class="btn or" id="ib" data-a="inst" style="display:none">Install App</button>
   <button class="btn ad" id="adb" data-a="ad" style="display:none">Sponsored</button>
+  <div class="adbox" id="adHome"></div>
 </div>
 
 <div id="trophy" class="scr"><div class="hd">Records</div>
@@ -261,7 +263,8 @@ html,body{-webkit-tap-highlight-color:transparent}
 const N=10,$=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
 /* ===== CONFIG: game ke numbers yahan se badlo ===== */
 /* smartlinkUrl: apna Adsterra Smartlink (https://...) yahan quotes ke andar paste karo. Khali ho to ad button nazar nahi aata. */
-const CFG={smartlinkUrl:"https://asiafilm.org/4/30440784eb4f6bb8ded6f80394ebb599",startCoins:1010,pointsPerCoin:10,dailyRewards:[50,100,150,200,300,400,600],timeOptionsMin:[1,2,3,5],randomTimesSec:[60,90,120,180,240,300],adventureWinCoins:20,magnet:1};
+/* ADS (Adsterra): ads sirf adHost wali website par dikhte hain. Band karna ho to adsEnabled:false karo. Ad nazar na aaye to adSandbox:false try karo. */
+const CFG={adsEnabled:true,adHost:"maliksports.github.io",adSandbox:true,nativeHeight:300,ads:{banner:{key:"ad945088085d48f688d82d470d755a3d",w:320,h:50,src:"https://czernik.org/22/ad945088085d48f688d82d470d755a3d"},native:{src:"https://czernik.org/21/c885cf4ed5d8cbaefd16f86f05b4da37",id:"container-c885cf4ed5d8cbaefd16f86f05b4da37"}},smartlinkUrl:"https://asiafilm.org/4/30440784eb4f6bb8ded6f80394ebb599",startCoins:1010,pointsPerCoin:10,dailyRewards:[50,100,150,200,300,400,600],timeOptionsMin:[1,2,3,5],randomTimesSec:[60,90,120,180,240,300],adventureWinCoins:20,magnet:1};
 /* ===== BLOCK RANG: har rang [base, light, dark, mid] ===== */
 const COLS=[["#c0152f","#ef6a7c","#6e0a1a","#a3122a"],["#d2457f","#ff9cc2","#7a1b45","#b83a6e"],["#e0a020","#ffd978","#7a5200","#c98c14"],["#14935a","#5fd9a2","#07502f","#0f7d4c"],["#12a3a8","#6fe3e6","#065a5e","#0e878c"],["#1f5fd0","#79a8ff","#0c2f78","#194fb0"],["#7b3fc4","#c19cf2","#3f1a78","#6a32aa"]];
 // ===== PIECES: block shapes =====
@@ -287,7 +290,7 @@ const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.remove("show");v
 // ===== SOUND =====
 function snd(f,d=.09,t="sine",vol=.25,to){if(!P.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();const n=ac.currentTime,o=ac.createOscillator(),v=ac.createGain();o.type=t;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+d);v.gain.setValueAtTime(vol,n);v.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(v);v.connect(ac.destination);o.start(n);o.stop(n+d)}catch(e){}}
 addEventListener("pointerdown",()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(e){}},true);
-function go(id){$$(".scr").forEach(e=>e.classList.toggle("on",e.id===id));document.body.dataset.nav=["home","trophy"].includes(id)?1:0;$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===id));if(id==="game")size();if(id==="trophy")$("#rec").innerHTML=`<div class="rw">${I("crown")} Best score <span>${P.best}</span></div><div class="rw">${I("medal")} Levels cleared <span>${P.lvl-1}</span></div><div class="rw">${I("coin")} Coins <span>${P.coins}</span></div>`;coin()}
+function go(id){$$(".scr").forEach(e=>e.classList.toggle("on",e.id===id));document.body.dataset.nav=["home","trophy"].includes(id)?1:0;$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===id));if(id==="game")size();if(id==="home")adHome();if(id==="trophy")$("#rec").innerHTML=`<div class="rw">${I("crown")} Best score <span>${P.best}</span></div><div class="rw">${I("medal")} Levels cleared <span>${P.lvl-1}</span></div><div class="rw">${I("coin")} Coins <span>${P.coins}</span></div>`;coin()}
 function modal(t,b,x=1){const m=$("#md");m.innerHTML=`<div class="mc"><div class="rb">${t}${x?'<button class="xb" data-a="close"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></button>':""}</div><div class="mb">${b}</div></div>`;m.classList.add("on")}
 const close=()=>$("#md").classList.remove("on");
 const sty=k=>`--c:${k[0]};--l:${k[1]};--d:${k[2]};--m:${k[3]}`;
@@ -315,13 +318,23 @@ function tx(r){const w=document.createTreeWalker(r,4);let n;while(n=w.nextNode()
 function applyLang(){lang=P.lang||"en";document.documentElement.dir=lang==="ur"||lang==="ar"?"rtl":"ltr";document.documentElement.lang=lang;tx(document.body)}
 new MutationObserver(ms=>ms.forEach(m=>{m.addedNodes.forEach(n=>n.nodeType===3?tn(n):n.nodeType===1&&tx(n));if(m.type==="characterData")tn(m.target)})).observe(document.body,{childList:true,subtree:true,characterData:true});
 function stuck(){modal("No Moves Left",'<div class="stk"><svg viewBox="0 0 64 64" width="64" height="64"><rect x="8" y="8" width="48" height="48" rx="8" fill="#2a2d34" stroke="#c9a24a" stroke-width="3"/><path d="M22 22l20 20M42 22L22 42" stroke="#c9a24a" stroke-width="5" stroke-linecap="round"/></svg><p class="sc2">Score '+score+'</p><p>None of your pieces fit on the board.<br>Refresh the board to keep playing, or end the game.</p></div><button class="btn or" data-a="rfb">Refresh Board</button><button class="btn gr" data-a="endg">End Game</button>',0)}
+const adsOk=()=>CFG.adsEnabled&&location.hostname===CFG.adHost&&navigator.onLine;
+function adDoc(kind){const A=CFG.ads;
+  if(kind==="banner"){const b=A.banner;return '<!doctype html><html><body style="margin:0;background:transparent;overflow:hidden"><script>atOptions={"key":"'+b.key+'","format":"iframe","height":'+b.h+',"width":'+b.w+',"params":{}};<\/script><script data-cfasync="false" src="'+b.src+'"><\/script></body></html>'}
+  const n=A.native;return '<!doctype html><html><body style="margin:0;background:transparent"><script async fetchpriority="high" data-cfasync="false" src="'+n.src+'"><\/script><div id="'+n.id+'"></div></body></html>'}
+function adMount(id,kind){const box=document.getElementById(id);if(!box)return;if(!adsOk()){box.style.display="none";box.innerHTML="";return}
+  const b=CFG.ads.banner,w=kind==="banner"?b.w:340,h=kind==="banner"?b.h:CFG.nativeHeight;
+  box.style.display="block";box.innerHTML='<div class="adl">Advertisement</div>';
+  const f=document.createElement("iframe");if(CFG.adSandbox)f.setAttribute("sandbox","allow-scripts allow-popups allow-popups-to-escape-sandbox");
+  f.title="Advertisement";f.style.cssText="border:0;display:block;margin:0 auto;max-width:100%;width:"+w+"px;height:"+h+"px";f.srcdoc=adDoc(kind);box.appendChild(f)}
+let adT=0;function adHome(){const box=$("#adHome");if(!box)return;const t=Date.now();if(box.querySelector("iframe")&&t-adT<60000)return;adT=t;adMount("adHome","banner")}
 const adOk=()=>/^https:\/\//.test(CFG.smartlinkUrl)&&navigator.onLine;
 function adShow(){const b=$("#adb");if(b)b.style.display=adOk()?"block":"none"}
 addEventListener("online",adShow);addEventListener("offline",adShow);
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;$("#ib").style.display="block"});addEventListener("appinstalled",()=>{dip=null;$("#ib").style.display="none"});
 const reward=(n,msg)=>{P.coins+=n;save();coin();toast(msg||"+"+n+" coins")};
 document.addEventListener("click",e=>{const a=e.target.closest("[data-a]");if(!a)return;snd(750,.05,"square",.08);const v=a.dataset.v;
-  ({close,shop,daily,fx,lang:langs,ad:()=>{if(adOk())window.open(CFG.smartlinkUrl,"_blank","noopener,noreferrer")},inst:()=>{if(dip){dip.prompt();dip=null;close();$("#ib").style.display="none"}},dl:claimDay,lg:()=>{P.lang=v;save();applyLang();langs()},pp:()=>modal("Privacy Policy","This game saves only your score, coins and settings on your own device. It does not collect or send any personal data. If a sponsored link is enabled, opening it takes you to an advertising partner website, which may collect its own data."),tos:()=>modal("Terms of Service","Play for fun and enjoy. Progress is stored on this device and may be lost if you clear your browser data."),rfb:()=>{close();g.forEach(r=>r.fill(-1));refill();draw();tray();pop("","Board refreshed!")},endg:()=>{close();end(false)},
+  ({close,shop,daily,fx,lang:langs,ad:()=>{if(adOk())window.open(CFG.smartlinkUrl,"_blank","noopener,noreferrer")},inst:()=>{if(dip){dip.prompt();dip=null;close();$("#ib").style.display="none"}},dl:claimDay,lg:()=>{P.lang=v;save();applyLang();langs()},pp:()=>modal("Privacy Policy","This game saves only your score, coins and settings on your own device. It does not collect or send any personal data. If a sponsored link is enabled, opening it takes you to an advertising partner website, which may collect its own data. Advertisements (banners) may also be shown by an advertising partner, who may use cookies."),tos:()=>modal("Terms of Service","Play for fun and enjoy. Progress is stored on this device and may be lost if you clear your browser data."),rfb:()=>{close();g.forEach(r=>r.fill(-1));refill();draw();tray();pop("","Board refreshed!")},endg:()=>{close();end(false)},
   
   c1:()=>{P.c1=1;reward(10);daily()},bn:()=>{P.bn=1;reward(10);daily()},
   use:()=>{P.fx=v;save();document.body.classList.toggle("bub",v==="b");fx()},
@@ -346,7 +359,7 @@ function tray(){slots.forEach((sl,i)=>{sl.innerHTML="";const p=pcs[i];if(p){cons
 function add(n){score+=n;cn+=n/CFG.pointsPerCoin;$("#sc").textContent=score;const ge=$("#gc");if(ge)ge.textContent=Math.floor(cn);if(mode==="c"){if(score>P.best){P.best=score;save()}}else{$("#pc").textContent=Math.min(score,target);$("#pf").style.width=Math.min(100,score/target*100)+"%"}}
 function pop(n,w){const p=$("#pop");p.innerHTML=`<b>${n}</b><span>${w}</span>`;p.classList.remove("show");void p.offsetWidth;p.classList.add("show")}
 function end(win,ttl){over=true;const c=Math.floor(cn)+(win?CFG.adventureWinCoins:0);cn=0;P.coins+=c;if(win){P.wins++;P.lvl=Math.max(P.lvl,lvl+1)}save();coin();
-  setTimeout(()=>modal(win?"Level Complete!":ttl||"Game Over",`<div class="big">${score}</div>${mode==="c"?`<div>Best ${P.best}</div>`:""}<div>+${c} ${I("coin")}</div>${win?'<button class="btn or" data-a="next">Next level</button>':'<button class="btn or" data-a="replay">'+(mode==="a"?"Try again":"Replay")+"</button>"}<button class="btn gr" data-a="home">Home</button>${adOk()?'<button class="btn ad" data-a="ad">Sponsored</button>':""}`,0),450)}
+  setTimeout(()=>{modal(win?"Level Complete!":ttl||"Game Over",`<div class="big">${score}</div>${mode==="c"?`<div>Best ${P.best}</div>`:""}<div>+${c} ${I("coin")}</div>${win?'<button class="btn or" data-a="next">Next level</button>':'<button class="btn or" data-a="replay">'+(mode==="a"?"Try again":"Replay")+"</button>"}<button class="btn gr" data-a="home">Home</button>${adOk()?'<button class="btn ad" data-a="ad">Sponsored</button>':""}<div class="adbox" id="adOver"></div>`,0);adMount("adOver","native")},450)}
 function after(){if(over)return;if(pcs.every(p=>!p))refill();tray();if(mode==="a"&&score>=target)return end(true);if(!pcs.some(p=>p&&can(p))){if(tdur&&tl>0){g.forEach(r=>r.fill(-1));refill();draw();tray();pop("","Board refreshed!")}else if(mode==="c"&&!tdur)stuck();else end(false)}}
 // ===== SCORING: points aur coin ka hisaab (.4+.8*q = achhi move ko zyada points) =====
 function qual(p,r,c){let t=0,k=0;const own=new Set(p.s.map(([a,b])=>(r+a)*N+c+b));for(const[a,b]of p.s)for(const[dy,dx]of[[1,0],[-1,0],[0,1],[0,-1]]){const y=r+a+dy,x=c+b+dx;if(own.has(y*N+x))continue;t++;if(y<0||y>=N||x<0||x>=N||g[y][x]>=0)k++}return t?k/t:1}
