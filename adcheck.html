@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ad check</title>
+<body style="font-family:sans-serif;background:#14161a;color:#eee;padding:16px"><h2>Ad check</h2>
+<p>Ye page apni website par kholo (jaise apnasite.com/adcheck.html). Neeche banner dikhna chahiye.</p><ul id="o" style="padding-left:18px"></ul>
+<div style="margin-top:12px;background:#222;min-height:60px;display:grid;place-items:center"><iframe src="ad-banner.html" style="border:0;width:320px;height:50px" title="ad"></iframe></div>
+<script>
+const o=document.getElementById("o"),add=(t,ok,h)=>{const l=document.createElement("li");l.textContent=(ok?"OK: ":"PROBLEM: ")+t+(ok?"":" - "+h);l.style.color=ok?"#6f6":"#f77";l.style.margin="8px 0";o.appendChild(l)};
+add("Website host: "+location.hostname,true);
+fetch("https://czernik.org/22/ad945088085d48f688d82d470d755a3d",{mode:"no-cors"}).then(()=>add("Ad server (czernik.org) reachable",true)).catch(()=>add("Ad server (czernik.org) reachable",false,"Aap ka network, Private DNS, adblock ya browser ki security ad server ko rok rahi hai. Wo band karke dobara try karo."));
+</script>
